@@ -148,7 +148,7 @@ details.cust .body{padding:4px 4px 14px}
   <div class="shade"></div>
   <div class="txt"><div class="wrap"><h1 id="station">G J N Translines, Chittoor</h1><p id="heroSub">Daily sales, collections, credit, expenses and stock</p></div></div>
 </header>
-<nav class="tabs"><div class="wrap"><a href="#manager" id="navM">Manager entry</a><a href="#owner" id="navO">Owner dashboard</a><span class="who"><span id="who"></span><button class="ghost" id="pwBtn">Change password</button><button class="ghost" id="outBtn">Sign out</button></span></div></nav>
+<nav class="tabs"><div class="wrap"><a href="#manager" id="navM">Manager entry</a><a href="#owner" id="navO">Owner dashboard</a><span class="who" id="who"></span></div></nav>
 
 <main><div class="wrap">
 
@@ -232,15 +232,7 @@ details.cust .body{padding:4px 4px 14px}
   <div class="card sec reveal"><h2>Stock on the latest day</h2><div class="scroll"><table id="stockTable"></table></div></div>
   <div class="card sec reveal"><h2>Day by day</h2><div class="scroll"><table id="dayTable"></table></div></div>
   <div class="card sec reveal"><h2>Month by month (financial year April to March)</h2><div class="scroll"><table id="monthTable"></table></div></div>
-  <div class="card sec reveal" id="usersCard" hidden><h2>Users</h2><p class="note" style="margin-top:0">Managers can enter days and change the price list. Only owners see this dashboard and this list.</p><div class="scroll" id="userList"></div>
-    <h3 style="margin-top:18px">Add a user</h3>
-    <form id="addUser" class="grid" style="grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;align-items:end">
-      <div><label for="nu">Username</label><input id="nu" required autocapitalize="none" autocomplete="off" spellcheck="false"></div>
-      <div><label for="np">Password (at least 6 characters)</label><input id="np" required minlength="6" autocomplete="new-password"></div>
-      <div><label for="nr">Role</label><select id="nr"><option value="manager">Manager</option><option value="owner">Owner</option></select></div>
-      <button class="primary">Create user</button>
-    </form><p class="status" id="uStatus"></p></div>
-  <div class="card sec reveal"><h2>Credit customers</h2><p class="note" style="margin-top:0">Tap a customer to see their statement.</p><div class="chead"><span>Customer</span><span class="n">Credit given</span><span class="n">Received</span><span class="n">Balance due</span></div><div id="credList"></div></div>
+    <div class="card sec reveal"><h2>Credit customers</h2><p class="note" style="margin-top:0">Tap a customer to see their statement.</p><div class="chead"><span>Customer</span><span class="n">Credit given</span><span class="n">Received</span><span class="n">Balance due</span></div><div id="credList"></div></div>
 </section>
 
 </div></main>
@@ -250,25 +242,9 @@ details.cust .body{padding:4px 4px 14px}
   <button class="primary" id="save" style="margin-left:auto">Save this day</button>
 </div></div>
 
-<div id="login" class="login"><form id="loginForm" class="card" autocomplete="on">
-  <h2>Sign in</h2><p class="note" style="margin:0 0 14px">G J N Translines, Chittoor: daily register</p>
-  <label for="lu">Username</label><input id="lu" autocomplete="username" autocapitalize="none" spellcheck="false" required>
-  <label for="lp" style="margin-top:10px">Password</label><input id="lp" type="password" autocomplete="current-password" required>
-  <button class="primary" style="width:100%;margin-top:16px">Sign in</button>
-  <p class="status" id="loginMsg" role="alert"></p>
-</form></div>
-<div id="pwBox" class="login" hidden><form id="pwForm" class="card">
-  <h2>Change password</h2>
-  <label for="pc">Current password</label><input id="pc" type="password" autocomplete="current-password" required>
-  <label for="pn" style="margin-top:10px">New password (at least 6 characters)</label><input id="pn" type="password" autocomplete="new-password" minlength="6" required>
-  <label for="pn2" style="margin-top:10px">New password again</label><input id="pn2" type="password" autocomplete="new-password" minlength="6" required>
-  <div style="display:flex;gap:10px;margin-top:16px"><button class="primary">Save new password</button><button type="button" class="ghost" id="pwCancel">Cancel</button></div>
-  <p class="status" id="pwMsg" role="alert"></p>
-</form></div>
 <script type="module">
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
-import {getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut,createUserWithEmailAndPassword,updatePassword,EmailAuthProvider,reauthenticateWithCredential} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-import {getFirestore,doc as fdoc,setDoc,deleteDoc,getDoc,updateDoc,onSnapshot as fsnap,collection as fcol} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+import {getFirestore,doc as fdoc,setDoc,deleteDoc,onSnapshot as fsnap,collection as fcol} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 
 /* ===== STEP 1 OF THE SETUP GUIDE: paste your Firebase settings here ===== */
 const firebaseConfig = {
@@ -279,8 +255,6 @@ const firebaseConfig = {
   messagingSenderId: "PASTE_NUMBER",
   appId: "PASTE_APP_ID"
 };
-/* Usernames are turned into login addresses ending with this. Do not change it after users are created. */
-const USER_DOMAIN = "gjnpump.example.com";
 {
 const PROD={ms:'Motor Spirit (Petrol)',hsd:'High Speed Diesel',power:'Power Petrol'};
 const PK=['ms','hsd','power'];
@@ -431,11 +405,11 @@ $('pManager').addEventListener('click',e=>{
 $('rateChange').addEventListener('change',e=>{cur.rateChange=e.target.checked;markDirty();renderRates();renderMeters();calc()});
 $('mDate').addEventListener('change',e=>{if(e.target.value)loadDate(e.target.value)});
 $('save').addEventListener('click',async()=>{
-  if(!db){$('mStatus').textContent='Cannot save: not signed in or no internet connection.';return}
+  if(!db){$('mStatus').textContent='Cannot save: no connection to the database. Check the Firebase settings in index.html and your internet.';return}
   const b=$('save');b.disabled=true;$('mStatus').textContent='Saving…';
   const doc=clone(cur);doc.lubeItems=doc.lubeItems.filter(x=>num(x.qty)>0);delete doc.fuel;delete doc.pay;delete doc.lubes;
   try{await db.doc('days/'+cur.date).set({...doc,updatedBy:uid||'',updatedAt:new Date().toISOString()});dirty=false;$('mStatus').textContent='Saved at '+new Date().toLocaleTimeString('en-IN')}
-  catch(err){$('mStatus').textContent=err?.code==='permission-denied'?'Not saved: your account does not have permission. Ask the owner.':'Not saved, please try again.'}
+  catch(err){$('mStatus').textContent=err?.code==='permission-denied'?'Not saved: the database rules are blocking it. Publish the rules from firestore.rules in Firebase.':'Not saved, please try again.'}
   b.disabled=false;
 });
 
@@ -453,7 +427,7 @@ $('saveSet').addEventListener('click',async()=>{
   S.tanks.forEach(t=>t.noz=Math.max(0,Math.min(12,Math.round(num(t.noz)))));
   try{await db.doc('settings/prices').set({...clone(S),updatedAt:new Date().toISOString()});sDirty=false;$('sStatus').textContent='Saved. New days use these prices.';
     if(!days[cur.date]&&!dirty)loadDate(cur.date,true);else{cur=normalize(cur);renderManager()}}
-  catch(err){$('sStatus').textContent=err?.code==='permission-denied'?'Not saved: your account does not have permission.':'Not saved, please try again.'}
+  catch(err){$('sStatus').textContent=err?.code==='permission-denied'?'Not saved: the database rules are blocking it.':'Not saved, please try again.'}
   $('saveSet').disabled=false;renderSettings();
 });
 
@@ -546,64 +520,15 @@ window.addEventListener('hashchange',route);
 /* ---------- start ---------- */
 $('oMonth').value=today().slice(0,7);
 cur=blank(today());renderSettings();renderManager();renderOwner();route();
-const app=initializeApp(firebaseConfig),auth=getAuth(app),fdb=getFirestore(app);
+const app=initializeApp(firebaseConfig),fdb=getFirestore(app);
 const unsubs=[];
 const DB={
   doc:p=>({set:d=>setDoc(fdoc(fdb,p),d),delete:()=>deleteDoc(fdoc(fdb,p)),
     onSnapshot:(n,e)=>{const u=fsnap(fdoc(fdb,p),x=>n({exists:x.exists(),data:()=>x.data(),metadata:x.metadata}),e);unsubs.push(u);return u}}),
   collection:p=>({onSnapshot:(n,e)=>{const u=fsnap(fcol(fdb,p),x=>n({docs:x.docs.map(d=>({id:d.id,data:()=>d.data()})),metadata:x.metadata}),e);unsubs.push(u);return u}})
 };
-const toEmail=n=>n.trim().toLowerCase()+'@'+USER_DOMAIN;
-const uname=u=>(u?.email||'').split('@')[0];
-let loginNote='';
-$('loginForm').addEventListener('submit',async e=>{
-  e.preventDefault();$('loginMsg').textContent='Signing in…';
-  try{await signInWithEmailAndPassword(auth,toEmail($('lu').value),$('lp').value);$('lp').value=''}
-  catch(err){const c=err?.code||'';$('loginMsg').textContent=['auth/invalid-credential','auth/wrong-password','auth/user-not-found','auth/invalid-email','auth/invalid-login-credentials'].includes(c)?'Wrong username or password.':c==='auth/too-many-requests'?'Too many attempts. Wait a few minutes and try again.':c==='auth/network-request-failed'?'No internet connection.':'Could not sign in ('+c+').'}
-});
-$('outBtn').addEventListener('click',()=>{if(dirty&&!$('outBtn').dataset.sure){$('outBtn').dataset.sure=1;$('outBtn').textContent='Unsaved changes: tap again to sign out';return}signOut(auth)});
-$('pwBtn').addEventListener('click',()=>{$('pwBox').hidden=false;$('pwMsg').textContent='';$('pc').focus()});
-$('pwCancel').addEventListener('click',()=>{$('pwBox').hidden=true;$('pwForm').reset()});
-$('pwForm').addEventListener('submit',async e=>{
-  e.preventDefault();if($('pn').value!==$('pn2').value){$('pwMsg').textContent='The two new passwords do not match.';return}
-  $('pwMsg').textContent='Saving…';
-  try{const u=auth.currentUser;await reauthenticateWithCredential(u,EmailAuthProvider.credential(u.email,$('pc').value));await updatePassword(u,$('pn').value);$('pwForm').reset();$('pwMsg').textContent='Password changed.';setTimeout(()=>{$('pwBox').hidden=true},1200)}
-  catch(err){const c=err?.code||'';$('pwMsg').textContent=['auth/invalid-credential','auth/wrong-password','auth/invalid-login-credentials'].includes(c)?'Current password is wrong.':c==='auth/weak-password'?'New password must be at least 6 characters.':'Could not change password ('+c+').'}
-});
-
-/* users (owner only) */
-const sec=initializeApp(firebaseConfig,'secondary'),secAuth=getAuth(sec);
-function renderUsers(list){
-  list.sort((a,b)=>(a.role==='removed')-(b.role==='removed')||String(a.username).localeCompare(String(b.username)));
-  $('userList').innerHTML=`<table><thead><tr><th>Username</th><th>Role</th><th class="n">Access</th></tr></thead><tbody>${list.map(r=>`<tr><td>${esc(r.username||'(no name)')}</td><td>${r.role==='owner'?'Owner':r.role==='manager'?'Manager':'<span class="bad">Access removed</span>'}</td><td class="n">${r.id===uid?'This is you':r.role==='removed'?`<button class="ghost" data-restore="${esc(r.id)}">Give access as manager</button>`:`<button class="ghost" data-rm="${esc(r.id)}">Remove access</button>`}</td></tr>`).join('')}</tbody></table>`;
-}
-$('userList').addEventListener('click',async e=>{
-  const rm=e.target.closest('[data-rm]'),rs=e.target.closest('[data-restore]');
-  try{
-    if(rm){if(!rm.dataset.sure){rm.dataset.sure=1;rm.textContent='Tap again to confirm';return}await updateDoc(fdoc(fdb,'roles/'+rm.dataset.rm),{role:'removed'});$('uStatus').textContent='Access removed. That user can no longer sign in to the register.'}
-    if(rs){await updateDoc(fdoc(fdb,'roles/'+rs.dataset.restore),{role:'manager'});$('uStatus').textContent='Access given back as manager.'}
-  }catch(err){$('uStatus').textContent='Could not change access ('+(err?.code||'error')+').'}
-});
-$('addUser').addEventListener('submit',async e=>{
-  e.preventDefault();const n=$('nu').value.trim().toLowerCase(),pw=$('np').value,role=$('nr').value;
-  if(!/^[a-z0-9._-]{3,30}$/.test(n)){$('uStatus').textContent='Username must be 3 to 30 characters: small letters, numbers, dots, dashes or underscores, no spaces.';return}
-  $('uStatus').textContent='Creating…';
-  try{const c=await createUserWithEmailAndPassword(secAuth,toEmail(n),pw);
-    await setDoc(fdoc(fdb,'roles/'+c.user.uid),{role,username:n,createdAt:new Date().toISOString()});
-    await signOut(secAuth);$('addUser').reset();$('uStatus').textContent=`Created "${n}". Give them this username and password; they can change the password after signing in.`}
-  catch(err){const c=err?.code||'';$('uStatus').textContent=c==='auth/email-already-in-use'?'That username is already taken. Choose another.':c==='auth/weak-password'?'Password must be at least 6 characters.':'Could not create the user ('+c+').'}
-});
-
-onAuthStateChanged(auth,async u=>{
-  unsubs.splice(0).forEach(f=>f());
-  if(!u){db=null;days={};$('login').hidden=false;$('loginMsg').textContent=loginNote;loginNote='';$('outBtn').textContent='Sign out';delete $('outBtn').dataset.sure;setTimeout(()=>$('lu').focus(),50);return}
-  let role=null;
-  try{const r=await getDoc(fdoc(fdb,'roles/'+u.uid));role=r.exists()?r.data().role:null}catch{}
-  if(role!=='owner'&&role!=='manager'){loginNote='This account does not have access. Ask the owner.';await signOut(auth);return}
-  $('login').hidden=true;uid=u.uid;owner=role==='owner';
-  $('navO').hidden=!owner;$('photoBtn').hidden=!owner;$('usersCard').hidden=!owner;
-  $('who').textContent='Signed in: '+uname(u)+(owner?' (owner)':' (manager)');
-  route();db=DB;
+(()=>{
+  owner=true;$('who').textContent='';route();db=DB;
   const timer=setTimeout(()=>{$('oStatus').textContent='Still loading saved entries…';$('mStatus').textContent='Still loading saved entries…'},10000);
   db.doc('settings/prices').onSnapshot(s=>{const v=s.data();if(!v||sDirty)return;
     S={station:v.station||DEF.station,fuel:Object.assign({ms:'',hsd:'',power:''},v.fuel||{}),lubes:Array.isArray(v.lubes)?v.lubes.map(x=>({name:String(x.name||''),price:x.price??''})):[],tanks:Array.isArray(v.tanks)&&v.tanks.length?v.tanks.map(t=>({id:String(t.id),name:String(t.name||''),p:PK.includes(t.p)?t.p:'hsd',noz:Math.max(0,Math.min(12,Math.round(num(t.noz))))})):clone(DEF.tanks)};
@@ -615,8 +540,7 @@ onAuthStateChanged(auth,async u=>{
     if(!dirty&&!$('pManager').contains(document.activeElement))loadDate(cur.date,true);
     if(!$('pOwner').hidden)renderOwner();
   },err=>{clearTimeout(timer);$('oStatus').textContent=$('mStatus').textContent='Could not load entries ('+err.code+').'});
-  if(owner)db.collection('roles').onSnapshot(s=>renderUsers(s.docs.map(d=>({id:d.id,...d.data()}))),()=>{});
-});
+})();
 }
 </script>
 </body>
