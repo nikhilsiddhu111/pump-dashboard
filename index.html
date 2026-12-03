@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Petrol Pump Daily Register</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: the pump office day book, made calm and exact; figures first
+   IDEA: the forecourt at dusk under the canopy lights, with the day book below it
+   PICTURE: an illustrated forecourt header (or the owner's own photo), then the entry sheet and the month chart
+   COLOUR and TYPE: deep petrol teal, white and concrete grey, signal orange accent; Barlow Condensed like pump signage, Barlow body
+   LAYOUT: full-width header scene, tabs, ruled cards in a grid; one column on phones */
+:root{color-scheme:light dark;--bg:light-dark(#f3f5f4,#0a171c);--card:light-dark(#fff,#11242b);--ink:light-dark(#10232a,#e7eff1);--mute:light-dark(#566a71,#93aab1);--deep:#0e4654;--bar:light-dark(#0e4654,#4fb0c6);--acc:#ff6a1a;--acct:light-dark(#c24606,#ff8c4a);--rule:light-dark(#dbe3e3,#21404a);--field:light-dark(#fff,#08141a);--good:light-dark(#18764a,#5dd396);--bad:light-dark(#c42a1f,#ff7b70);--soft:light-dark(#e8eff0,#16313a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;line-height:1.05;margin:0;text-wrap:balance}
+h2{font-size:26px;margin-bottom:12px}h3{font-size:19px;margin-bottom:8px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+/* header scene */
+.hero{position:relative;height:clamp(240px,34vw,380px);background:var(--deep);overflow:hidden;color:#fff}
+.hero svg,.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hero .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,24,30,0) 35%,rgba(6,24,30,.82))}
+.hero .txt{position:absolute;left:0;right:0;bottom:22px}
+.hero h1{font-size:clamp(34px,5.4vw,56px);letter-spacing:.01em}
+.hero p{margin:4px 0 0;color:#d7e6ea;font-size:17px}
+.lamp{opacity:.15}.cone{opacity:0}
+@media(prefers-reduced-motion:no-preference){
+ .lamp{animation:lampOn 1.6s ease forwards}.lamp.l2{animation-delay:.25s}.lamp.l3{animation-delay:.5s}.lamp.l4{animation-delay:.75s}
+ .cone{animation:coneOn 2.2s .6s ease forwards}
+ .glow{animation:breathe 5s 2s ease-in-out infinite}
+ .view{animation:viewIn .45s cubic-bezier(.2,.7,.2,1)}
+ .reveal{opacity:0;transform:translateY(14px);transition:opacity .5s ease,transform .5s ease}.reveal.in{opacity:1;transform:none}
+ .bars .t i{transition:width .7s cubic-bezier(.2,.7,.2,1)}
+ details.cust[open] .body{animation:viewIn .3s ease}
+}
+@media(prefers-reduced-motion:reduce){.lamp{opacity:1}.cone{opacity:.55}}
+@keyframes lampOn{0%{opacity:.15}30%{opacity:.9}40%{opacity:.3}100%{opacity:1}}
+@keyframes coneOn{to{opacity:.55}}
+@keyframes breathe{50%{opacity:.75}}
+@keyframes viewIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+/* tabs */
+nav.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--rule)}
+nav.tabs .wrap{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
+nav.tabs a{display:flex;align-items:center;min-height:52px;padding:0 16px;color:var(--mute);text-decoration:none;font:600 17px Barlow,sans-serif;border-bottom:3px solid transparent;transition:color .2s,border-color .2s}
+nav.tabs a[aria-current=page]{color:var(--ink);border-color:var(--acc)}
+nav.tabs .who{margin-left:auto;font-size:14px;color:var(--mute);padding:6px 0;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+nav.tabs .who button{min-height:38px;font-size:14px;padding:0 12px}
+.login{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:rgba(6,24,30,.86);backdrop-filter:blur(6px);padding:16px}
+.login form{width:min(400px,100%);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.login h2{margin-bottom:4px}
+@media(prefers-reduced-motion:no-preference){.login form{animation:viewIn .4s ease}}
+main{padding:24px 0 80px}
+.grid{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr))}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:18px;box-shadow:0 1px 0 var(--rule)}
+.sec{margin-top:22px}
+label{font-size:13px;color:var(--mute);display:block;margin-bottom:2px}
+input,select{font:16px Barlow,system-ui,sans-serif;color:var(--ink);background:var(--field);border:1px solid var(--rule);border-radius:6px;padding:8px 10px;width:100%;min-height:44px;font-variant-numeric:tabular-nums}
+td input{text-align:right}
+input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
+input:disabled{background:var(--soft);color:var(--mute)}
+button{font:600 15px Barlow,sans-serif;min-height:44px;padding:0 16px;border:1.5px solid var(--ink);border-radius:6px;background:transparent;color:var(--ink);cursor:pointer;transition:transform .15s,background .2s}
+button:active{transform:scale(.97)}
+button.primary{background:var(--acc);border-color:var(--acc);color:#1b0b00}
+button.x{border:0;min-width:44px;padding:0;font-size:22px;color:var(--mute)}
+button.ghost{border-color:var(--rule)}
+table{border-collapse:collapse;width:100%}
+th,td{padding:6px 8px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:middle}
+th{font-size:13px;color:var(--mute);font-weight:500}
+.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+tfoot td{font-weight:600;border-top:2px solid var(--ink);border-bottom:0}
+.bad{color:var(--bad)}.good{color:var(--good)}
+.toolbar{display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin-bottom:16px}
+.toolbar>div{flex:0 1 200px}
+.status{font-size:14px;color:var(--mute)}
+.jump{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 4px}
+.jump button{min-height:36px;font-size:14px;border-color:var(--rule);border-radius:99px}
+.lrow{display:grid;gap:8px;align-items:end;margin-bottom:8px;grid-template-columns:repeat(auto-fit,minmax(110px,1fr)) 44px}
+.lrow>.x{grid-column:-2}
+.empty{color:var(--mute);font-style:italic;padding:8px 0}
+.note{font-size:13px;color:var(--mute)}
+.kpis{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr))}
+.kpi{background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:14px 16px;border-top:4px solid var(--bar)}
+.kpi.hot{border-top-color:var(--acc)}
+.kpi b{display:block;font:700 clamp(26px,3vw,34px)/1.1 "Barlow Condensed",sans-serif;white-space:nowrap}
+.kpi span{font-size:13px;color:var(--mute)}
+.ledger{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px}
+.ledger div{padding:4px 0;border-bottom:1px dashed var(--rule)}
+.ledger .big{font:700 24px "Barlow Condensed",sans-serif;border-bottom:0;padding-top:8px}
+.fig{position:relative;min-height:320px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--mute)}
+.legend i{display:inline-block;width:14px;height:4px;margin-right:6px;vertical-align:3px}
+.bars .b{display:grid;grid-template-columns:150px minmax(0,1fr) 120px;gap:10px;align-items:center;padding:6px 0}
+.bars .t{height:12px;background:var(--soft);border-radius:6px;overflow:hidden}.bars .t i{display:block;height:100%;background:var(--bar);border-radius:6px}
+.bars .b:first-child .t i{background:var(--acc)}
+details.cust{border-bottom:1px solid var(--rule)}
+details.cust summary{display:grid;grid-template-columns:minmax(0,1.4fr) repeat(3,minmax(0,1fr));gap:8px;padding:10px 4px;cursor:pointer;list-style:none;min-height:44px;align-items:center}
+details.cust summary::-webkit-details-marker{display:none}
+details.cust summary:hover{background:var(--soft)}
+details.cust .body{padding:4px 4px 14px}
+.chead{display:grid;grid-template-columns:minmax(0,1.4fr) repeat(3,minmax(0,1fr));gap:8px;padding:0 4px 6px;font-size:13px;color:var(--mute)}
+.scroll{overflow-x:auto}
+.meters{grid-template-columns:repeat(auto-fit,minmax(min(100%,500px),1fr))}
+.meters td input{min-width:112px}.meters td:first-child{white-space:nowrap}
+.savebar{position:sticky;bottom:0;z-index:4;background:var(--card);border-top:1px solid var(--rule);box-shadow:0 -6px 18px rgba(0,0,0,.08);margin-top:22px}
+.savebar .wrap{display:flex;gap:14px;flex-wrap:wrap;align-items:center;padding-top:10px;padding-bottom:10px}
+.savebar .fig2{font:700 20px "Barlow Condensed",sans-serif}
+.savebar .fig2 span{font:13px Barlow,sans-serif;color:var(--mute);display:block}
+[hidden]{display:none!important}
+@media(max-width:600px){.hero{height:230px}.hero h1{font-size:30px}.hero p{font-size:15px}.hero .shade{background:linear-gradient(180deg,rgba(6,24,30,.1),rgba(6,24,30,.88) 70%)}.meters td input{min-width:90px}.savebar .wrap{gap:10px;flex-wrap:nowrap}.savebar .fig2{font-size:17px}.savebar button{padding:0 12px}table{font-size:14px}.bars .b{grid-template-columns:100px minmax(0,1fr) 96px}details.cust summary,.chead{grid-template-columns:minmax(0,1.2fr) repeat(3,minmax(0,1fr));font-size:14px}nav.tabs .who{margin-left:0;width:100%;padding-bottom:8px}}
+</style>
+</head>
+<body>
+<header class="hero" id="hero">
+  <svg id="scene" viewBox="0 0 1200 380" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a2f3a"/><stop offset=".55" stop-color="#1d5563"/><stop offset=".85" stop-color="#e98a4b"/><stop offset="1" stop-color="#f6b46f"/></linearGradient>
+      <linearGradient id="ground" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b4a4f"/><stop offset="1" stop-color="#1b2629"/></linearGradient>
+      <linearGradient id="cone" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6d8" stop-opacity=".9"/><stop offset="1" stop-color="#fff6d8" stop-opacity="0"/></linearGradient>
+      <linearGradient id="canopy" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f7f7"/><stop offset="1" stop-color="#b9c6c9"/></linearGradient>
+      <linearGradient id="pump" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e9eef0"/><stop offset=".6" stop-color="#ffffff"/><stop offset="1" stop-color="#a9b8bc"/></linearGradient>
+      <radialGradient id="sun" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffe0a6"/><stop offset="1" stop-color="#ffe0a6" stop-opacity="0"/></radialGradient>
+      <g id="disp"><rect x="-26" y="-118" width="52" height="118" rx="6" fill="url(#pump)"/><rect x="-26" y="-118" width="52" height="16" rx="6" fill="#ff6a1a"/><rect x="-17" y="-92" width="34" height="22" rx="3" fill="#0b2a33"/><rect x="-13" y="-88" width="26" height="6" rx="1" fill="#59e3a8" class="glow"/><rect x="-13" y="-79" width="18" height="4" rx="1" fill="#59e3a8" opacity=".7"/><path d="M26 -60 q16 4 14 34" stroke="#202a2d" stroke-width="4" fill="none"/><rect x="34" y="-34" width="10" height="16" rx="2" fill="#202a2d"/><rect x="-34" y="0" width="68" height="10" rx="3" fill="#7d8b8f"/></g>
+    </defs>
+    <rect width="1200" height="380" fill="url(#sky)"/>
+    <circle cx="930" cy="250" r="160" fill="url(#sun)" opacity=".8"/>
+    <path d="M0 250 Q120 205 260 232 T520 222 T800 236 T1050 214 T1200 230 V270 H0Z" fill="#163f49"/>
+    <path d="M0 262 Q160 236 330 255 T700 250 T1200 248 V280 H0Z" fill="#0f323b"/>
+    <rect y="268" width="1200" height="112" fill="url(#ground)"/>
+    <path d="M0 330 H1200" stroke="#f2c14e" stroke-width="3" stroke-dasharray="38 30" opacity=".55"/>
+    <!-- canopy -->
+    <rect x="180" y="96" width="760" height="34" rx="4" fill="url(#canopy)"/>
+    <rect x="180" y="126" width="760" height="8" fill="#ff6a1a"/>
+    <rect x="232" y="134" width="16" height="140" fill="#cfd8da"/><rect x="872" y="134" width="16" height="140" fill="#cfd8da"/><rect x="552" y="134" width="16" height="140" fill="#cfd8da"/>
+    <g class="cone"><path d="M300 136 L250 290 L390 290 L340 136Z" fill="url(#cone)"/><path d="M470 136 L420 290 L560 290 L510 136Z" fill="url(#cone)"/><path d="M640 136 L590 290 L730 290 L680 136Z" fill="url(#cone)"/><path d="M810 136 L760 290 L900 290 L850 136Z" fill="url(#cone)"/></g>
+    <rect class="lamp" x="296" y="133" width="48" height="5" rx="2" fill="#fffbe6"/><rect class="lamp l2" x="466" y="133" width="48" height="5" rx="2" fill="#fffbe6"/><rect class="lamp l3" x="636" y="133" width="48" height="5" rx="2" fill="#fffbe6"/><rect class="lamp l4" x="806" y="133" width="48" height="5" rx="2" fill="#fffbe6"/>
+    <!-- islands and dispensers -->
+    <rect x="300" y="276" width="190" height="10" rx="3" fill="#8e9b9f"/><rect x="630" y="276" width="190" height="10" rx="3" fill="#8e9b9f"/>
+    <use href="#disp" x="350" y="276"/><use href="#disp" x="440" y="276"/><use href="#disp" x="680" y="276"/><use href="#disp" x="770" y="276"/>
+    <!-- lorry -->
+    <g transform="translate(930 228)"><rect x="0" y="0" width="190" height="72" rx="4" fill="#d9e1e3"/><rect x="0" y="0" width="190" height="10" fill="#ff6a1a"/><path d="M190 18 h44 l26 30 v34 h-70z" fill="#1f5d6c"/><path d="M200 26 h30 l18 22 h-48z" fill="#9fd3e0" opacity=".85"/><rect x="0" y="72" width="260" height="12" fill="#23302f"/><circle cx="40" cy="88" r="16" fill="#12191a"/><circle cx="40" cy="88" r="6" fill="#9aa5a7"/><circle cx="150" cy="88" r="16" fill="#12191a"/><circle cx="150" cy="88" r="6" fill="#9aa5a7"/><circle cx="226" cy="88" r="16" fill="#12191a"/><circle cx="226" cy="88" r="6" fill="#9aa5a7"/><rect x="252" y="60" width="8" height="8" rx="2" fill="#fff3c4" class="glow"/></g>
+    <!-- price board -->
+    <g transform="translate(70 150)"><rect x="18" y="40" width="10" height="90" fill="#9aa8ab"/><rect x="0" y="0" width="46" height="70" rx="4" fill="#0b2a33" stroke="#ff6a1a" stroke-width="3"/><rect x="8" y="12" width="30" height="8" rx="1" fill="#ffb066" class="glow"/><rect x="8" y="28" width="30" height="8" rx="1" fill="#ffb066" class="glow"/><rect x="8" y="44" width="30" height="8" rx="1" fill="#ffb066" class="glow"/></g>
+  </svg>
+  <img id="photo" alt="" hidden>
+  <div class="shade"></div>
+  <div class="txt"><div class="wrap"><h1 id="station">G J N Translines, Chittoor</h1><p id="heroSub">Daily sales, collections, credit, expenses and stock</p></div></div>
+</header>
+<nav class="tabs"><div class="wrap"><a href="#manager" id="navM">Manager entry</a><a href="#owner" id="navO">Owner dashboard</a><span class="who"><span id="who"></span><button class="ghost" id="pwBtn">Change password</button><button class="ghost" id="outBtn">Sign out</button></span></div></nav>
+
+<main><div class="wrap">
+
+<!-- ================= MANAGER ================= -->
+<section id="pManager" class="view" hidden>
+  <div class="toolbar">
+    <div><label for="mDate">Date</label><input type="date" id="mDate"></div>
+    <label style="display:flex;gap:8px;align-items:center;min-height:44px;color:var(--ink);font-size:15px;margin:0"><input type="checkbox" id="rateChange" style="width:22px;min-height:22px"> Price changed during the day</label>
+    <span class="status" id="mStatus"></span>
+  </div>
+  <div class="jump" id="jump"><button data-go="sRead">Meter readings</button><button data-go="sRec">Receipts</button><button data-go="sPay">Payments</button><button data-go="sStock">Stock</button><button data-go="sPrice">Price list and setup</button></div>
+
+  <div id="sRead" class="sec"><h2>Sales account: meter readings</h2>
+    <div class="card reveal" style="margin-bottom:18px"><h3>Rates today</h3><div class="grid" id="rateBox" style="gap:12px"></div></div>
+    <div class="grid meters" id="meterBox"></div>
+  </div>
+
+  <div id="sRec" class="sec"><h2>Receipts</h2>
+    <div class="grid">
+      <div class="card reveal"><h3>Opening cash and sales</h3>
+        <div class="lrow" style="grid-template-columns:1fr 1fr"><label style="align-self:center">Opening cash (₹)</label><input inputmode="decimal" data-f="openingCash" id="openCash"></div>
+        <table><tbody id="saleRows"></tbody></table>
+      </div>
+      <div class="card reveal"><h3>Lubricants and other items</h3>
+        <div class="scroll"><table><thead><tr><th>Item</th><th class="n">Price</th><th class="n" style="width:110px">Quantity</th><th class="n">Amount</th></tr></thead><tbody id="lubeRows"></tbody><tfoot><tr><td colspan="3">Total</td><td class="n" id="lubeTot"></td></tr></tfoot></table></div>
+      </div>
+    </div>
+    <div class="card reveal sec"><h3>Credit payments received from customers</h3><div id="receipts"></div><button class="ghost" data-add="receipts">Add payment received</button></div>
+  </div>
+
+  <div id="sPay" class="sec"><h2>Payments</h2>
+    <div class="grid">
+      <div class="card reveal"><h3>Card and digital collections</h3><div id="digital"></div></div>
+      <div class="card reveal"><h3>Cash handed over or deposited</h3><p class="note" style="margin-top:0">Night cash, handover to owner, cash deposited in bank.</p><div id="handovers"></div><button class="ghost" data-add="handovers">Add handover</button></div>
+    </div>
+    <div class="card reveal sec"><h3>Credit given today</h3><p class="note" style="margin-top:0">Enter litres and pick the product: the amount fills in at today's rate.</p><div id="credits"></div><button class="ghost" data-add="credits">Add credit</button></div>
+    <div class="card reveal sec"><h3>Expenses</h3><div id="expenses"></div><button class="ghost" data-add="expenses">Add expense</button></div>
+  </div>
+
+  <div id="sStock" class="sec"><h2>Stock account (litres)</h2>
+    <div class="card reveal scroll"><table><thead><tr><th>Tank</th><th class="n">Opening stock</th><th class="n">Arrivals</th><th class="n">Total</th><th class="n">Less sales</th><th class="n">Closing stock</th><th class="n">As per dip</th><th class="n">Difference</th></tr></thead><tbody id="stockRows"></tbody></table></div>
+  </div>
+
+  <div class="sec"><h2>Day summary</h2>
+    <div class="grid">
+      <div class="card reveal"><h3>Cash book</h3><div class="ledger" id="ledger"></div></div>
+      <div class="card reveal"><h3>Sales by payment mode</h3><div class="bars" id="mBars"></div></div>
+    </div>
+  </div>
+
+  <div id="sPrice" class="sec"><h2>Price list and pump setup</h2>
+    <div class="grid">
+      <div class="card"><h3>Fuel price per litre (₹)</h3><div id="pFuel"></div>
+        <h3 style="margin-top:16px">Station name</h3><input data-s="station" id="pStation"></div>
+      <div class="card"><h3>Lubricants and other items</h3><div id="pLubes"></div><button class="ghost" data-sadd="lubes">Add item</button></div>
+    </div>
+    <div class="card sec"><h3>Tanks and nozzles</h3><p class="note" style="margin-top:0">Each tank gets its own meter-reading table. Set nozzles to 0 to hide a tank.</p><div id="pTanks"></div><button class="ghost" data-sadd="tanks">Add tank</button></div>
+    <div class="toolbar" style="margin-top:14px"><button class="primary" id="saveSet">Save price list and setup</button><span class="status" id="sStatus"></span></div>
+  </div>
+  <datalist id="custList"></datalist>
+</section>
+
+<!-- ================= OWNER ================= -->
+<section id="pOwner" class="view" hidden>
+  <div class="toolbar">
+    <div><label for="oMonth">Month</label><input type="month" id="oMonth"></div>
+    <button class="ghost" id="photoBtn">Change header photo</button><button class="ghost" id="photoReset" hidden>Use illustration</button>
+    <input type="file" id="photoFile" accept="image/*" hidden>
+    <span class="status" id="oStatus"></span>
+  </div>
+  <div class="kpis" id="oKpi"></div>
+  <div class="card sec reveal">
+    <h2 id="chartTitle">Daily sales this month</h2>
+    <div class="legend"><span><i style="background:var(--bar);height:10px"></i>Daily sale</span><span><i style="background:var(--acc)"></i>Cumulative sale</span><span><i style="background:var(--mute)"></i>Cumulative expenses</span><span><i style="background:var(--bad)"></i>Cumulative credit given</span></div>
+    <div class="fig"><svg id="chart" role="img" aria-label="Daily sales chart"></svg></div>
+  </div>
+  <div class="grid sec">
+    <div class="card reveal"><h2>Sale by product</h2><div class="bars" id="prodBars"></div><p class="note" id="litresNote"></p></div>
+    <div class="card reveal"><h2>Sales by payment mode</h2><div class="bars" id="payBars"></div></div>
+  </div>
+  <div class="card sec reveal"><h2>Stock on the latest day</h2><div class="scroll"><table id="stockTable"></table></div></div>
+  <div class="card sec reveal"><h2>Day by day</h2><div class="scroll"><table id="dayTable"></table></div></div>
+  <div class="card sec reveal"><h2>Month by month (financial year April to March)</h2><div class="scroll"><table id="monthTable"></table></div></div>
+  <div class="card sec reveal" id="usersCard" hidden><h2>Users</h2><p class="note" style="margin-top:0">Managers can enter days and change the price list. Only owners see this dashboard and this list.</p><div class="scroll" id="userList"></div>
+    <h3 style="margin-top:18px">Add a user</h3>
+    <form id="addUser" class="grid" style="grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;align-items:end">
+      <div><label for="nu">Username</label><input id="nu" required autocapitalize="none" autocomplete="off" spellcheck="false"></div>
+      <div><label for="np">Password (at least 6 characters)</label><input id="np" required minlength="6" autocomplete="new-password"></div>
+      <div><label for="nr">Role</label><select id="nr"><option value="manager">Manager</option><option value="owner">Owner</option></select></div>
+      <button class="primary">Create user</button>
+    </form><p class="status" id="uStatus"></p></div>
+  <div class="card sec reveal"><h2>Credit customers</h2><p class="note" style="margin-top:0">Tap a customer to see their statement.</p><div class="chead"><span>Customer</span><span class="n">Credit given</span><span class="n">Received</span><span class="n">Balance due</span></div><div id="credList"></div></div>
+</section>
+
+</div></main>
+<div class="savebar" id="savebar" hidden><div class="wrap">
+  <div class="fig2" id="sbSale">₹0<span>Total sale</span></div>
+  <div class="fig2" id="sbCash">₹0<span>Closing cash in hand</span></div>
+  <button class="primary" id="save" style="margin-left:auto">Save this day</button>
+</div></div>
+
+<div id="login" class="login"><form id="loginForm" class="card" autocomplete="on">
+  <h2>Sign in</h2><p class="note" style="margin:0 0 14px">G J N Translines, Chittoor: daily register</p>
+  <label for="lu">Username</label><input id="lu" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+  <label for="lp" style="margin-top:10px">Password</label><input id="lp" type="password" autocomplete="current-password" required>
+  <button class="primary" style="width:100%;margin-top:16px">Sign in</button>
+  <p class="status" id="loginMsg" role="alert"></p>
+</form></div>
+<div id="pwBox" class="login" hidden><form id="pwForm" class="card">
+  <h2>Change password</h2>
+  <label for="pc">Current password</label><input id="pc" type="password" autocomplete="current-password" required>
+  <label for="pn" style="margin-top:10px">New password (at least 6 characters)</label><input id="pn" type="password" autocomplete="new-password" minlength="6" required>
+  <label for="pn2" style="margin-top:10px">New password again</label><input id="pn2" type="password" autocomplete="new-password" minlength="6" required>
+  <div style="display:flex;gap:10px;margin-top:16px"><button class="primary">Save new password</button><button type="button" class="ghost" id="pwCancel">Cancel</button></div>
+  <p class="status" id="pwMsg" role="alert"></p>
+</form></div>
+<script type="module">
+import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import {getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut,createUserWithEmailAndPassword,updatePassword,EmailAuthProvider,reauthenticateWithCredential} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+import {getFirestore,doc as fdoc,setDoc,deleteDoc,getDoc,updateDoc,onSnapshot as fsnap,collection as fcol} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+
+/* ===== STEP 1 OF THE SETUP GUIDE: paste your Firebase settings here ===== */
+const firebaseConfig = {
+  apiKey: "PASTE_YOUR_API_KEY",
+  authDomain: "PASTE_YOUR_PROJECT.firebaseapp.com",
+  projectId: "PASTE_YOUR_PROJECT_ID",
+  storageBucket: "PASTE_YOUR_PROJECT.appspot.com",
+  messagingSenderId: "PASTE_NUMBER",
+  appId: "PASTE_APP_ID"
+};
+/* Usernames are turned into login addresses ending with this. Do not change it after users are created. */
+const USER_DOMAIN = "gjnpump.example.com";
+{
+const PROD={ms:'Motor Spirit (Petrol)',hsd:'High Speed Diesel',power:'Power Petrol'};
+const PK=['ms','hsd','power'];
+const MODES=[['card','Card machine (HDFC Bank card / Paytm)'],['phonepe','PhonePe'],['fleet','Fleet card (Bharat Petroleum card sales)'],['bank','Bank transfer (State Bank of India account)']];
+const DEF={station:'G J N Translines, Chittoor',fuel:{ms:'118.32',hsd:'106.05',power:''},lubes:[{"name": "20W40 half litre", "price": "170"}, {"name": "Mak 15W40 1 litre", "price": "360"}, {"name": "Distilled water", "price": "30"}, {"name": "Mak 10W30", "price": "430"}, {"name": "Brake oil quarter litre", "price": "100"}, {"name": "15W40", "price": "190"}, {"name": "Coolant oil 1 litre", "price": "220"}, {"name": "Automatic transmission fluid 1 litre", "price": "320"}, {"name": "Multigrade", "price": "340"}, {"name": "20W40 1 litre", "price": "350"}, {"name": "Scootych", "price": "450"}, {"name": "Automatic transmission fluid half litre", "price": "150"}, {"name": "AdBlue (per litre, 20 litre can)", "price": "85"}, {"name": "Coolant oil half litre", "price": "130"}, {"name": "Acid", "price": "50"}],tanks:[{id:'ms',name:'Motor Spirit tank',p:'ms',noz:4},{id:'hsd20',name:'High Speed Diesel 20 kilolitre tank',p:'hsd',noz:2},{id:'hsd15',name:'High Speed Diesel 15 kilolitre tank',p:'hsd',noz:4},{id:'power',name:'Power Petrol tank',p:'power',noz:0}]};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=v=>{const x=parseFloat(String(v??'').replace(/,/g,''));return isFinite(x)?x:0};
+const blankv=v=>v===''||v==null;
+const r2=v=>Math.round(v*100)/100;
+const inr=v=>(v<0?'−':'')+'₹'+Math.abs(r2(v)).toLocaleString('en-IN',{minimumFractionDigits:0,maximumFractionDigits:2});
+const ltr=v=>r2(v).toLocaleString('en-IN',{maximumFractionDigits:2});
+const pad=n=>String(n).padStart(2,'0');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const MON=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const monthName=ym=>MON[+ym.slice(5,7)-1]+' '+ym.slice(0,4);
+const dShort=d=>+d.slice(8)+' '+MON[+d.slice(5,7)-1].slice(0,3);
+const clone=o=>JSON.parse(JSON.stringify(o));
+const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+let db=null,user=null,uid=null,owner=true,days={},S=clone(DEF),cur=null,dirty=false,sDirty=false;
+const tanksOn=()=>S.tanks.filter(t=>num(t.noz)>0);
+const prodsOn=()=>PK.filter(p=>tanksOn().some(t=>t.p===p));
+
+/* ---------- calculations ---------- */
+function totals(d){
+  const tk={},L={ms:0,hsd:0,power:0},A={ms:0,hsd:0,power:0};
+  for(const t of S.tanks){
+    const m=d.meters?.[t.id];if(!m)continue;let a=0,b=0;const n=Math.max(num(t.noz),m.close?.length||0);
+    for(let i=0;i<n;i++){const c=m.close?.[i];if(blankv(c))continue;const o=num(m.open?.[i]);
+      if(d.rateChange){const mi=blankv(m.mid?.[i])?num(c):num(m.mid[i]);a+=mi-o;b+=num(c)-mi}else a+=num(c)-o}
+    const test=num(m.test),oldL=a-test,newL=d.rateChange?b:0,r=d.rates?.[t.p]||{};
+    const amt=oldL*num(r.old)+newL*num(r.new);
+    const s=d.stock?.[t.id]||{},net=oldL+newL,tot=num(s.open)+num(s.arrival),book=tot-net;
+    tk[t.id]={gross:a+b,test,net,amt,open:num(s.open),arrival:num(s.arrival),tot,book,dip:blankv(s.dip)?null:num(s.dip),diff:blankv(s.dip)?null:num(s.dip)-book};
+    L[t.p]+=net;A[t.p]+=amt;
+  }
+  if(d.fuel&&!d.meters)for(const p of PK){const x=d.fuel[p]||{};L[p]+=num(x.l);A[p]+=num(x.l)*num(x.r)}
+  const fuel=A.ms+A.hsd+A.power;
+  const lubes=num(d.lubes)+(d.lubeItems||[]).reduce((s,x)=>s+num(x.qty)*num(x.price),0);
+  const sale=fuel+lubes;
+  const dg=Object.assign({},d.pay||{},d.digital||{});const dig={};let digSum=0;for(const[k]of MODES){dig[k]=num(dg[k]);digSum+=dig[k]}
+  const received=(d.receipts||[]).reduce((s,x)=>s+num(x.amt),0);
+  const credit=(d.credits||[]).reduce((s,x)=>s+num(x.amt),0);
+  let expPump=0,expOwner=0;for(const e of d.expenses||[]){if(e.type==='owner')expOwner+=num(e.amt);else expPump+=num(e.amt)}
+  const hand=(d.handovers||[]).reduce((s,x)=>s+num(x.amt),0);
+  const cashSales=sale-digSum-credit;
+  const recTot=num(d.openingCash)+sale+received;
+  const payTot=digSum+credit+expPump+expOwner+hand;
+  const stockDiff=Object.values(tk).reduce((s,x)=>s+(x.diff??0),0);
+  return{tk,L,A,fuel,lubes,sale,dig,digSum,received,credit,expPump,expOwner,exp:expPump+expOwner,hand,cashSales,recTot,payTot,closing:recTot-payTot,stockDiff};
+}
+function prevDay(date){const ks=Object.keys(days).filter(k=>k<date).sort();return ks.length?days[ks[ks.length-1]]:null}
+function rateNow(p){const r=cur.rates?.[p]||{};return cur.rateChange&&!blankv(r.new)?num(r.new):num(r.old)}
+function mergeLubes(saved){
+  const out=S.lubes.filter(x=>x.name).map(p=>{const s=(saved||[]).find(x=>x.name===p.name);return{name:p.name,price:s?s.price:p.price,qty:s?s.qty:''}});
+  for(const s of saved||[])if(!out.some(x=>x.name===s.name))out.push({...s});
+  return out;
+}
+function blank(date){
+  const prev=prevDay(date),pt=prev?totals(prev):null,meters={},stock={},rates={};
+  for(const t of S.tanks){const pm=prev?.meters?.[t.id],n=num(t.noz);
+    meters[t.id]={open:Array.from({length:n},(_,i)=>pm?.close?.[i]??''),mid:Array(n).fill(''),close:Array(n).fill(''),test:''};
+    const ps=pt?.tk?.[t.id];stock[t.id]={open:ps?String(r2(ps.dip??ps.book)):'',arrival:'',dip:''}}
+  for(const p of PK)rates[p]={old:S.fuel[p]??'',new:''};
+  return{date,meters,rateChange:false,rates,stock,openingCash:pt?String(r2(pt.closing)):'',lubeItems:mergeLubes([]),receipts:[],digital:{card:'',phonepe:'',fleet:'',bank:''},credits:[],expenses:[],handovers:[]};
+}
+function normalize(d){
+  const b=blank(d.date),x=Object.assign(b,clone(d));
+  x.meters=x.meters||{};x.stock=x.stock||{};x.rates=Object.assign(b.rates,x.rates||{});x.digital=Object.assign({card:'',phonepe:'',fleet:'',bank:''},d.pay||{},x.digital||{});
+  for(const t of S.tanks){const n=num(t.noz),m=x.meters[t.id]||(x.meters[t.id]={open:[],mid:[],close:[],test:''});
+    for(const k of['open','mid','close']){m[k]=m[k]||[];while(m[k].length<n)m[k].push('')}
+    x.stock[t.id]=x.stock[t.id]||{open:'',arrival:'',dip:''}}
+  x.lubeItems=mergeLubes(x.lubeItems||[]);
+  for(const k of['receipts','credits','expenses','handovers'])x[k]=x[k]||[];
+  return x;
+}
+
+/* ---------- manager render ---------- */
+const inp=(path,val,extra='')=>`<input inputmode="decimal" data-f="${path}" value="${esc(val)}" placeholder="0" ${extra}>`;
+function renderRates(){
+  $('rateChange').checked=!!cur.rateChange;
+  $('rateBox').innerHTML=prodsOn().map(p=>`<div><label>${PROD[p]}: ${cur.rateChange?'old rate':'rate'} (₹ per litre)</label>${inp('rates.'+p+'.old',cur.rates[p].old)}${cur.rateChange?`<label style="margin-top:6px">New rate (₹ per litre)</label>${inp('rates.'+p+'.new',cur.rates[p].new)}`:''}</div>`).join('')||'<p class="empty">No tanks set up. Add them under Price list and setup.</p>';
+}
+function renderMeters(){
+  $('meterBox').innerHTML=tanksOn().map(t=>{const m=cur.meters[t.id],n=num(t.noz);
+    return `<div class="card reveal in"><h3>${esc(t.name)}</h3><div class="scroll"><table><thead><tr><th>Nozzle</th><th class="n">Opening</th>${cur.rateChange?'<th class="n">At price change</th>':''}<th class="n">Closing</th><th class="n">Litres</th></tr></thead><tbody>${
+      Array.from({length:n},(_,i)=>`<tr><td>Pump ${i+1}</td><td>${inp(`meters.${t.id}.open.${i}`,m.open[i])}</td>${cur.rateChange?`<td>${inp(`meters.${t.id}.mid.${i}`,m.mid[i])}</td>`:''}<td>${inp(`meters.${t.id}.close.${i}`,m.close[i])}</td><td class="n" id="ml_${t.id}_${i}"></td></tr>`).join('')
+    }</tbody><tfoot><tr><td colspan="${cur.rateChange?3:2}" style="font-weight:500">Less testing (litres)</td><td>${inp(`meters.${t.id}.test`,m.test)}</td><td></td></tr><tr><td colspan="${cur.rateChange?3:2}">Net sales</td><td class="n" id="mn_${t.id}"></td><td class="n" id="ma_${t.id}"></td></tr></tfoot></table></div></div>`}).join('');
+}
+const LISTS={
+  receipts:{cols:[['name','Customer','cust'],['amt','Amount (₹)','num']],blank:()=>({name:'',amt:''})},
+  credits:{cols:[['name','Customer','cust'],['veh','Vehicle number','text'],['p','Product','prod'],['litres','Litres','num'],['amt','Amount (₹)','num']],blank:()=>({name:'',veh:'',p:'hsd',litres:'',amt:''})},
+  expenses:{cols:[['type','Expense of','etype'],['desc','Description','text'],['amt','Amount (₹)','num']],blank:()=>({type:'pump',desc:'',amt:''})},
+  handovers:{cols:[['desc','Description','text'],['amt','Amount (₹)','num']],blank:()=>({desc:'',amt:''})}
+};
+function renderList(key){
+  const L=LISTS[key],rows=cur[key];
+  $(key).innerHTML=rows.length?rows.map((r,i)=>`<div class="lrow">${L.cols.map(([f,lab,t])=>{const p=`${key}.${i}.${f}`;let c;
+    if(t==='etype')c=`<select data-f="${p}"><option value="pump"${r[f]!=='owner'?' selected':''}>Pump expense</option><option value="owner"${r[f]==='owner'?' selected':''}>Owner expense</option></select>`;
+    else if(t==='prod')c=`<select data-f="${p}">${PK.map(k=>`<option value="${k}"${r[f]===k?' selected':''}>${PROD[k]}</option>`).join('')}</select>`;
+    else c=`<input data-f="${p}" id="${key}_${i}_${f}" value="${esc(r[f])}"${t==='num'?' inputmode="decimal" placeholder="0"':''}${t==='cust'?' list="custList"':''}>`;
+    return `<div><label>${lab}</label>${c}</div>`}).join('')}<button class="x" data-del="${key}.${i}" aria-label="Remove row">×</button></div>`).join(''):'<p class="empty">Nothing entered.</p>';
+}
+function renderDigital(){$('digital').innerHTML=MODES.map(([k,n])=>`<div class="lrow" style="grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)"><label style="align-self:center">${n} (₹)</label>${inp('digital.'+k,cur.digital[k])}</div>`).join('')}
+function renderLubes(){$('lubeRows').innerHTML=cur.lubeItems.length?cur.lubeItems.map((x,i)=>`<tr><td>${esc(x.name)}</td><td class="n">${inr(num(x.price))}</td><td>${inp(`lubeItems.${i}.qty`,x.qty)}</td><td class="n" id="lu_${i}"></td></tr>`).join(''):'<tr><td colspan="4" class="empty">Add items under Price list and setup.</td></tr>'}
+function renderStock(){$('stockRows').innerHTML=tanksOn().map(t=>{const s=cur.stock[t.id];return `<tr><td>${esc(t.name)}</td><td>${inp(`stock.${t.id}.open`,s.open)}</td><td>${inp(`stock.${t.id}.arrival`,s.arrival)}</td><td class="n" id="st_tot_${t.id}"></td><td class="n" id="st_sale_${t.id}"></td><td class="n" id="st_book_${t.id}"></td><td>${inp(`stock.${t.id}.dip`,s.dip)}</td><td class="n" id="st_diff_${t.id}"></td></tr>`}).join('')}
+function renderManager(){
+  $('mDate').value=cur.date;renderRates();renderMeters();renderDigital();renderLubes();renderStock();
+  $('openCash').value=cur.openingCash;
+  for(const k in LISTS)renderList(k);
+  const names=[...new Set(Object.values(days).flatMap(d=>[...(d.credits||[]),...(d.receipts||[])].map(c=>(c.name||'').trim())).filter(Boolean))].sort();
+  $('custList').innerHTML=names.map(n=>`<option value="${esc(n)}">`).join('');
+  calc();
+}
+const setT=(id,v,cls)=>{const e=$(id);if(e){e.textContent=v;if(cls!==undefined)e.className='n '+cls}};
+function calc(){
+  const t=totals(cur);
+  for(const k of tanksOn()){const m=cur.meters[k.id];
+    for(let i=0;i<num(k.noz);i++){const c=m.close[i];if(blankv(c)){setT(`ml_${k.id}_${i}`,'—','');continue}const v=num(c)-num(m.open[i]);setT(`ml_${k.id}_${i}`,ltr(v),v<0?'bad':'')}
+    const x=t.tk[k.id];setT('mn_'+k.id,ltr(x.net)+' litres');setT('ma_'+k.id,inr(x.amt));
+    setT('st_tot_'+k.id,ltr(x.tot));setT('st_sale_'+k.id,ltr(x.net));setT('st_book_'+k.id,ltr(x.book));
+    setT('st_diff_'+k.id,x.diff==null?'—':(x.diff>0?'+':'')+ltr(x.diff),x.diff==null?'':Math.abs(x.diff)>20?'bad':'')}
+  $('saleRows').innerHTML=prodsOn().map(p=>`<tr><td>${PROD[p]}</td><td class="n">${ltr(t.L[p])} litres</td><td class="n">${inr(t.A[p])}</td></tr>`).join('')+`<tr><td>Lubricants and other items</td><td></td><td class="n">${inr(t.lubes)}</td></tr><tr><td><b>Total sale</b></td><td></td><td class="n"><b>${inr(t.sale)}</b></td></tr>`;
+  cur.lubeItems.forEach((x,i)=>setT('lu_'+i,inr(num(x.qty)*num(x.price))));setT('lubeTot',inr(t.lubes));
+  const L=[['Opening cash',num(cur.openingCash)],['Add: total sale',t.sale],['Add: credit payments received',t.received],['Total receipts',t.recTot,1],['Less: card and digital collections',-t.digSum],['Less: credit given',-t.credit],['Less: expenses',-t.exp],['Less: cash handed over or deposited',-t.hand],['Total payments',-t.payTot,1]];
+  $('ledger').innerHTML=L.map(([a,v,b])=>`<div${b?' style="font-weight:600"':''}>${a}</div><div class="n"${b?' style="font-weight:600"':''}>${inr(v)}</div>`).join('')+`<div class="big">Closing cash in hand</div><div class="big n ${t.closing<0?'bad':''}">${inr(t.closing)}</div>`;
+  bars($('mBars'),[['Cash sales',t.cashSales],...MODES.map(([k,n])=>[n.split(' (')[0],t.dig[k]]),['Credit given',t.credit]]);
+  $('sbSale').firstChild.textContent=inr(t.sale);$('sbCash').firstChild.textContent=inr(t.closing);
+}
+function setPath(obj,path,val){const k=path.split('.');let o=obj;for(let i=0;i<k.length-1;i++)o=o[k[i]];o[k[k.length-1]]=val}
+function loadDate(date,quiet){cur=days[date]?normalize(days[date]):blank(date);dirty=false;if(!quiet)$('mStatus').textContent=days[date]?'Saved day loaded.':'New day: opening readings, cash and stock carried from the previous saved day.';renderManager();observeReveal()}
+function markDirty(){dirty=true;$('mStatus').textContent='Unsaved changes'}
+$('pManager').addEventListener('input',e=>{
+  const p=e.target.dataset.f;if(p){setPath(cur,p,e.target.value);markDirty();
+    const m=p.match(/^credits\.(\d+)\.(litres|p)$/);if(m){const c=cur.credits[+m[1]];if(!blankv(c.litres)){c.amt=String(r2(num(c.litres)*rateNow(c.p)));const el=$(`credits_${m[1]}_amt`);if(el)el.value=c.amt}}
+    calc();return}
+  const s=e.target.dataset.s;if(s){setPath(S,s,e.target.value);sDirty=true;$('sStatus').textContent='Unsaved changes'}
+});
+$('pManager').addEventListener('click',e=>{
+  const a=e.target.closest('[data-add]'),d=e.target.closest('[data-del]'),g=e.target.closest('[data-go]'),sa=e.target.closest('[data-sadd]'),sd=e.target.closest('[data-sdel]');
+  if(a){cur[a.dataset.add].push(LISTS[a.dataset.add].blank());renderList(a.dataset.add);markDirty();calc();const r=$(a.dataset.add).lastElementChild?.querySelector('input,select');r?.focus()}
+  if(d){const[k,i]=d.dataset.del.split('.');cur[k].splice(+i,1);renderList(k);markDirty();calc()}
+  if(g)$(g.dataset.go).scrollIntoView({behavior:reduceMotion?'auto':'smooth',block:'start'});
+  if(sa){const k=sa.dataset.sadd;S[k].push(k==='lubes'?{name:'',price:''}:{id:'t'+Date.now().toString(36),name:'New tank',p:'hsd',noz:2});sDirty=true;renderSettings()}
+  if(sd){const[k,i]=sd.dataset.sdel.split('.');S[k].splice(+i,1);sDirty=true;renderSettings()}
+});
+$('rateChange').addEventListener('change',e=>{cur.rateChange=e.target.checked;markDirty();renderRates();renderMeters();calc()});
+$('mDate').addEventListener('change',e=>{if(e.target.value)loadDate(e.target.value)});
+$('save').addEventListener('click',async()=>{
+  if(!db){$('mStatus').textContent='Cannot save: not signed in or no internet connection.';return}
+  const b=$('save');b.disabled=true;$('mStatus').textContent='Saving…';
+  const doc=clone(cur);doc.lubeItems=doc.lubeItems.filter(x=>num(x.qty)>0);delete doc.fuel;delete doc.pay;delete doc.lubes;
+  try{await db.doc('days/'+cur.date).set({...doc,updatedBy:uid||'',updatedAt:new Date().toISOString()});dirty=false;$('mStatus').textContent='Saved at '+new Date().toLocaleTimeString('en-IN')}
+  catch(err){$('mStatus').textContent=err?.code==='permission-denied'?'Not saved: your account does not have permission. Ask the owner.':'Not saved, please try again.'}
+  b.disabled=false;
+});
+
+/* ---------- settings ---------- */
+function renderSettings(){
+  $('pStation').value=S.station||'';$('station').textContent=S.station||'Petrol pump';
+  $('pFuel').innerHTML=PK.map(p=>`<div class="lrow" style="grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)"><label style="align-self:center">${PROD[p]}</label><input inputmode="decimal" data-s="fuel.${p}" value="${esc(S.fuel[p])}" placeholder="0"></div>`).join('');
+  $('pLubes').innerHTML=S.lubes.length?S.lubes.map((x,i)=>`<div class="lrow" style="grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) 44px"><div><label>Item name and size</label><input data-s="lubes.${i}.name" value="${esc(x.name)}"></div><div><label>Price (₹)</label><input inputmode="decimal" data-s="lubes.${i}.price" value="${esc(x.price)}"></div><button class="x" data-sdel="lubes.${i}" aria-label="Remove item">×</button></div>`).join(''):'<p class="empty">No items yet.</p>';
+  $('pTanks').innerHTML=S.tanks.map((t,i)=>`<div class="lrow" style="grid-template-columns:minmax(0,2fr) minmax(0,1.2fr) minmax(0,.7fr) 44px"><div><label>Tank name</label><input data-s="tanks.${i}.name" value="${esc(t.name)}"></div><div><label>Product</label><select data-s="tanks.${i}.p">${PK.map(k=>`<option value="${k}"${t.p===k?' selected':''}>${PROD[k]}</option>`).join('')}</select></div><div><label>Nozzles</label><input inputmode="numeric" data-s="tanks.${i}.noz" value="${esc(t.noz)}"></div><button class="x" data-sdel="tanks.${i}" aria-label="Remove tank">×</button></div>`).join('');
+}
+$('pManager').addEventListener('change',e=>{if(e.target.dataset.s){setPath(S,e.target.dataset.s,e.target.value);sDirty=true;$('sStatus').textContent='Unsaved changes'}});
+$('saveSet').addEventListener('click',async()=>{
+  if(!db){$('sStatus').textContent='Cannot save: the database is not connected.';return}
+  $('saveSet').disabled=true;$('sStatus').textContent='Saving…';
+  S.tanks.forEach(t=>t.noz=Math.max(0,Math.min(12,Math.round(num(t.noz)))));
+  try{await db.doc('settings/prices').set({...clone(S),updatedAt:new Date().toISOString()});sDirty=false;$('sStatus').textContent='Saved. New days use these prices.';
+    if(!days[cur.date]&&!dirty)loadDate(cur.date,true);else{cur=normalize(cur);renderManager()}}
+  catch(err){$('sStatus').textContent=err?.code==='permission-denied'?'Not saved: your account does not have permission.':'Not saved, please try again.'}
+  $('saveSet').disabled=false;renderSettings();
+});
+
+/* ---------- owner ---------- */
+function bars(el,items){const max=Math.max(1,...items.map(i=>Math.abs(i[1])));el.innerHTML=items.map(([n,v])=>`<div class="b"><span>${esc(n)}</span><div class="t"><i style="width:0" data-w="${(Math.max(0,v)/max*100).toFixed(1)}"></i></div><span class="n">${inr(v)}</span></div>`).join('');requestAnimationFrame(()=>requestAnimationFrame(()=>el.querySelectorAll('i[data-w]').forEach(i=>i.style.width=i.dataset.w+'%')))}
+function countUp(el,to,lit){const f=lit?v=>ltr(v)+' litres':inr;if(reduceMotion){el.textContent=f(to);return}const from=num(el.dataset.v||0),t0=performance.now();el.dataset.v=to;
+  const step=now=>{const k=Math.min(1,(now-t0)/700),e=1-Math.pow(1-k,3);el.textContent=f(from+(to-from)*e);if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)}
+let chartData=[];
+function drawChart(){
+  const s=$('chart'),W=s.clientWidth,H=s.clientHeight;if(!W)return;
+  if(!chartData.length){s.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="currentColor" opacity=".6" font-size="15">No days entered for this month yet</text>`;return}
+  const L=W<520?8:78,R=10,T=12,B=26,iw=W-L-R,ih=H-T-B,last=chartData[chartData.length-1],max=Math.max(1,last.cum,last.cexp,last.ccr);
+  const n=chartData.length,bw=iw/Math.max(n,8),x=i=>L+bw*i+bw/2,y=v=>T+ih-v/max*ih;
+  const k=v=>v>=1e7?(v/1e7).toFixed(1)+' crore':v>=1e5?(v/1e5).toFixed(1)+' lakh':v>=1e3?Math.round(v/1e3)+' thousand':String(Math.round(v));
+  let g='';for(let i=0;i<=4;i++){const yy=T+ih-ih*i/4;g+=`<line x1="${L}" x2="${W-R}" y1="${yy}" y2="${yy}" stroke="currentColor" opacity=".1"/>`;if(W>=520)g+=`<text x="${L-8}" y="${yy+4}" text-anchor="end" font-size="11" fill="currentColor" opacity=".6">₹${k(max*i/4)}</text>`}
+  chartData.forEach((d,i)=>{const h=d.sale/max*ih;g+=`<rect x="${x(i)-bw*.32}" y="${T+ih-h}" width="${bw*.64}" height="${h}" rx="2" fill="var(--bar)"><title>${esc(dShort(d.date))}: ${inr(d.sale)}</title></rect>`;if(n<=16||i%Math.ceil(n/10)===0)g+=`<text x="${x(i)}" y="${H-7}" text-anchor="middle" font-size="11" fill="currentColor" opacity=".6">${+d.date.slice(8)}</text>`});
+  const line=(key,col,dash)=>`<polyline fill="none" stroke="${col}" stroke-width="2.5" ${dash?'stroke-dasharray="6 5"':''} points="${chartData.map((d,i)=>x(i)+','+y(d[key])).join(' ')}"/>`;
+  g+=line('cexp','var(--mute)',1)+line('ccr','var(--bad)',1)+line('cum','var(--acc)');
+  g+=`<circle cx="${x(n-1)}" cy="${y(last.cum)}" r="5" fill="var(--acc)"/>`;
+  s.innerHTML=g;
+}
+const chartRO=new ResizeObserver(drawChart);chartRO.observe($('chart'));
+function runningBal(){const m={};let b=0;for(const k of Object.keys(days).sort()){const t=totals(days[k]);b+=t.credit-t.received;m[k]=b}return m}
+function renderOwner(){
+  const RB=runningBal();
+  const ym=$('oMonth').value||today().slice(0,7);
+  const list=Object.values(days).filter(d=>d.date?.startsWith(ym)).sort((a,b)=>a.date<b.date?-1:1);
+  let cum=0,cexp=0,ccr=0,crec=0;const cl={ms:0,hsd:0,power:0};const ag={L:{ms:0,hsd:0,power:0},A:{ms:0,hsd:0,power:0},lubes:0,dig:{card:0,phonepe:0,fleet:0,bank:0},cash:0,credit:0,expPump:0,expOwner:0,hand:0};
+  chartData=[];
+  const rows=list.map(d=>{const t=totals(d);for(const p of PK)cl[p]+=t.L[p];cum+=t.sale;cexp+=t.exp;ccr+=t.credit;crec+=t.received;
+    for(const p of PK){ag.L[p]+=t.L[p];ag.A[p]+=t.A[p]}ag.lubes+=t.lubes;for(const[k]of MODES)ag.dig[k]+=t.dig[k];ag.cash+=t.cashSales;ag.credit+=t.credit;ag.expPump+=t.expPump;ag.expOwner+=t.expOwner;
+    chartData.push({date:d.date,sale:t.sale,cum,cexp,ccr});
+    return `<tr><td style="white-space:nowrap">${esc(dShort(d.date))}</td>${prodsOn().map(p=>`<td class="n">${ltr(t.L[p])}</td><td class="n">${ltr(cl[p])}</td>`).join('')}<td class="n">${inr(t.lubes)}</td><td class="n"><b>${inr(t.sale)}</b></td><td class="n">${inr(cum)}</td><td class="n">${inr(t.cashSales)}</td>${MODES.map(([k])=>`<td class="n">${inr(t.dig[k])}</td>`).join('')}<td class="n">${inr(t.credit)}</td><td class="n">${inr(ccr)}</td><td class="n">${inr(t.received)}</td><td class="n">${inr(crec)}</td><td class="n"><b>${inr(RB[d.date]??0)}</b></td><td class="n">${inr(t.exp)}</td><td class="n">${inr(cexp)}</td><td class="n">${inr(t.closing)}</td></tr>`});
+  const head=`<thead><tr><th>Date</th>${prodsOn().map(p=>`<th class="n">${PROD[p]} litres</th><th class="n">Cumulative ${PROD[p]} litres</th>`).join('')}<th class="n">Lubricants</th><th class="n">Total sale</th><th class="n">Cumulative sale</th><th class="n">Cash sales</th>${MODES.map(([,n])=>`<th class="n">${n.split(' (')[0]}</th>`).join('')}<th class="n">Credit given</th><th class="n">Cumulative credit given</th><th class="n">Credit received</th><th class="n">Cumulative credit received</th><th class="n">Credit outstanding</th><th class="n">Expenses</th><th class="n">Cumulative expenses</th><th class="n">Closing cash</th></tr></thead>`;
+  const foot=list.length?`<tfoot><tr><td>Month total</td>${prodsOn().map(p=>`<td class="n">${ltr(ag.L[p])}</td><td></td>`).join('')}<td class="n">${inr(ag.lubes)}</td><td class="n">${inr(cum)}</td><td></td><td class="n">${inr(ag.cash)}</td>${MODES.map(([k])=>`<td class="n">${inr(ag.dig[k])}</td>`).join('')}<td class="n">${inr(ccr)}</td><td></td><td class="n">${inr(crec)}</td><td></td><td></td><td class="n">${inr(cexp)}</td><td></td><td></td></tr></tfoot>`:'';
+  $('dayTable').innerHTML=head+'<tbody>'+(rows.join('')||`<tr><td colspan="25" class="empty">No days entered for ${monthName(ym)}.</td></tr>`)+'</tbody>'+foot;
+  $('chartTitle').textContent='Daily sales, '+monthName(ym);
+  const last=list[list.length-1],lt=last?totals(last):null,reg=creditRegister(),outst=reg.reduce((s,c)=>s+c.bal,0);
+  const K=[[lt?lt.sale:0,lt?'Sale on '+dShort(last.date):'Latest day sale',1],[cum,'Cumulative sale, '+monthName(ym),1],[lt?lt.closing:0,'Closing cash in hand'+(lt?', '+dShort(last.date):'')],...prodsOn().map(p=>[cl[p],'Cumulative '+PROD[p]+' litres, '+monthName(ym),0,1]),[ag.expPump,'Pump expenses this month'],[ccr,'Credit given this month'],[crec,'Credit received this month'],[ag.expOwner,'Owner expenses this month'],[outst,'Credit outstanding, all customers']];
+  const kEl=$('oKpi');if(kEl.children.length!==K.length)kEl.innerHTML=K.map(()=>`<div class="kpi"><b>₹0</b><span></span></div>`).join('');
+  K.forEach(([v,l,hot,lit],i)=>{const c=kEl.children[i];c.className='kpi'+(hot?' hot':'');c.lastElementChild.textContent=l;countUp(c.firstElementChild,v,lit)});
+  bars($('prodBars'),[...prodsOn().map(p=>[PROD[p],ag.A[p]]),['Lubricants and other items',ag.lubes]]);
+  $('litresNote').textContent=prodsOn().map(p=>PROD[p]+': '+ltr(ag.L[p])+' litres').join(' · ');
+  bars($('payBars'),[['Cash sales',ag.cash],...MODES.map(([k,n])=>[n.split(' (')[0],ag.dig[k]]),['Credit given',ag.credit]]);
+  drawChart();
+  // stock latest
+  const lastAll=Object.keys(days).sort().pop(),ls=lastAll?totals(days[lastAll]):null;
+  $('stockTable').innerHTML=ls?`<thead><tr><th>Tank (${esc(dShort(lastAll))})</th><th class="n">Opening</th><th class="n">Arrivals</th><th class="n">Sales</th><th class="n">Closing stock</th><th class="n">As per dip</th><th class="n">Difference</th></tr></thead><tbody>${tanksOn().map(t=>{const x=ls.tk[t.id];if(!x)return'';return `<tr><td>${esc(t.name)}</td><td class="n">${ltr(x.open)}</td><td class="n">${ltr(x.arrival)}</td><td class="n">${ltr(x.net)}</td><td class="n">${ltr(x.book)}</td><td class="n">${x.dip==null?'—':ltr(x.dip)}</td><td class="n ${x.diff!=null&&Math.abs(x.diff)>20?'bad':''}">${x.diff==null?'—':(x.diff>0?'+':'')+ltr(x.diff)}</td></tr>`}).join('')}</tbody>`:'<tbody><tr><td class="empty">No days entered yet.</td></tr></tbody>';
+  // month by month
+  const y=+ym.slice(0,4),m=+ym.slice(5,7),fy=m>=4?y:y-1;let cs=0,ce=0,cc=0,mr='';const cL={ms:0,hsd:0,power:0};
+  for(let i=0;i<12;i++){const mm=(3+i)%12+1,yy=mm>=4?fy:fy+1,key=yy+'-'+pad(mm),md=Object.values(days).filter(d=>d.date?.startsWith(key));if(!md.length)continue;
+    let s=0,ep=0,eo=0,cg=0,cr=0;const Lm={ms:0,hsd:0,power:0};for(const d of md){const t=totals(d);s+=t.sale;ep+=t.expPump;eo+=t.expOwner;cg+=t.credit;cr+=t.received;for(const p of PK)Lm[p]+=t.L[p]}
+    cs+=s;ce+=ep+eo;cc+=cg;for(const p of PK)cL[p]+=Lm[p];const endK=md.map(d=>d.date).sort().pop(),ob=RB[endK]??0;mr+=`<tr${key===ym?' style="background:var(--soft)"':''}><td>${monthName(key)}</td><td class="n">${md.length}</td>${prodsOn().map(p=>`<td class="n">${ltr(Lm[p])}</td><td class="n">${ltr(cL[p])}</td>`).join('')}<td class="n"><b>${inr(s)}</b></td><td class="n">${inr(cs)}</td><td class="n">${inr(ep)}</td><td class="n">${inr(eo)}</td><td class="n">${inr(ce)}</td><td class="n">${inr(cg)}</td><td class="n">${inr(cc)}</td><td class="n">${inr(cr)}</td><td class="n"><b>${inr(ob)}</b></td></tr>`}
+  $('monthTable').innerHTML=`<thead><tr><th>Month</th><th class="n">Days</th>${prodsOn().map(p=>`<th class="n">${PROD[p]} litres</th><th class="n">Cumulative ${PROD[p]} litres</th>`).join('')}<th class="n">Sale</th><th class="n">Cumulative sale</th><th class="n">Pump expenses</th><th class="n">Owner expenses</th><th class="n">Cumulative expenses</th><th class="n">Credit given</th><th class="n">Cumulative credit given</th><th class="n">Credit received</th><th class="n">Credit outstanding at month end</th></tr></thead><tbody>${mr||`<tr><td colspan="17" class="empty">No entries in the financial year ${fy} to ${fy+1}.</td></tr>`}</tbody>`;
+  // credit
+  const open=new Set([...$('credList').querySelectorAll('details[open]')].map(d=>d.dataset.k));
+  $('credList').innerHTML=reg.length?reg.map(c=>`<details class="cust" data-k="${esc(c.key)}"${open.has(c.key)?' open':''}><summary><b>${esc(c.name)}</b><span class="n">${inr(c.given)}</span><span class="n">${inr(c.got)}</span><span class="n ${c.bal>0.5?'bad':'good'}"><b>${inr(c.bal)}</b></span></summary><div class="body scroll"><table><thead><tr><th>Date</th><th>Vehicle</th><th class="n">Litres</th><th class="n">Credit</th><th class="n">Received</th><th class="n">Balance</th></tr></thead><tbody>${(()=>{let b=0;return c.tx.map(x=>{b+=x.cr-x.rc;return `<tr><td>${esc(dShort(x.date))}</td><td>${esc(x.veh||'')}</td><td class="n">${x.l?ltr(x.l):''}</td><td class="n">${x.cr?inr(x.cr):''}</td><td class="n">${x.rc?inr(x.rc):''}</td><td class="n">${inr(b)}</td></tr>`}).join('')})()}</tbody></table></div></details>`).join(''):'<p class="empty">No credit entered yet.</p>';
+}
+function creditRegister(){
+  const m={};const get=n=>{const nm=(n||'Unnamed').trim()||'Unnamed',k=nm.toLowerCase();return m[k]||(m[k]={key:k,name:nm,given:0,got:0,tx:[]})};
+  for(const d of Object.values(days)){for(const c of d.credits||[]){const r=get(c.name);r.given+=num(c.amt);r.tx.push({date:d.date,veh:c.veh,l:num(c.litres),cr:num(c.amt),rc:0})}for(const c of d.receipts||[]){const r=get(c.name);r.got+=num(c.amt);r.tx.push({date:d.date,cr:0,rc:num(c.amt)})}}
+  return Object.values(m).map(r=>(r.tx.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0),{...r,bal:r.given-r.got})).sort((a,b)=>b.bal-a.bal);
+}
+$('oMonth').addEventListener('change',renderOwner);
+
+/* ---------- header photo ---------- */
+function showPhoto(src){const ok=typeof src==='string'&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(src);$('photo').hidden=!ok;$('scene').style.display=ok?'none':'';if(ok)$('photo').src=src;$('photoReset').hidden=!ok}
+$('photoBtn').addEventListener('click',()=>$('photoFile').click());
+$('photoFile').addEventListener('change',async e=>{
+  const f=e.target.files[0];if(!f||!db)return;$('oStatus').textContent='Preparing photo…';
+  try{const bmp=await createImageBitmap(f);let w=Math.min(1600,bmp.width),q=.75,src;
+    for(let tries=0;tries<6;tries++){const h=Math.round(bmp.height*w/bmp.width),c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(bmp,0,0,w,h);src=c.toDataURL('image/jpeg',q);if(src.length<230000)break;w=Math.round(w*.8);q=Math.max(.5,q-.07)}
+    await db.doc('settings/photo').set({src});showPhoto(src);$('oStatus').textContent='Header photo updated.'}
+  catch{$('oStatus').textContent='Could not use that photo. Try a JPEG or PNG.'}
+  e.target.value='';
+});
+$('photoReset').addEventListener('click',async()=>{if(!db)return;try{await db.doc('settings/photo').set({src:''});showPhoto('')}catch{}});
+
+/* ---------- routing and reveal ---------- */
+const io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target)}}),{threshold:.08});
+function observeReveal(){document.querySelectorAll('.reveal:not(.in)').forEach(el=>io.observe(el))}
+function route(){
+  let h=location.hash.slice(1);if(h!=='manager'&&h!=='owner')h=owner?'owner':'manager';if(h==='owner'&&!owner)h='manager';
+  for(const id of['manager','owner']){const el=$(id==='manager'?'pManager':'pOwner'),show=id===h;if(show&&el.hidden){el.hidden=false;el.classList.remove('view');void el.offsetWidth;el.classList.add('view')}else el.hidden=!show}
+  $('navM').removeAttribute('aria-current');$('navO').removeAttribute('aria-current');$(h==='manager'?'navM':'navO').setAttribute('aria-current','page');
+  $('savebar').hidden=h!=='manager';observeReveal();if(h==='owner')requestAnimationFrame(()=>{drawChart();renderOwner()});
+}
+window.addEventListener('hashchange',route);
+
+/* ---------- start ---------- */
+$('oMonth').value=today().slice(0,7);
+cur=blank(today());renderSettings();renderManager();renderOwner();route();
+const app=initializeApp(firebaseConfig),auth=getAuth(app),fdb=getFirestore(app);
+const unsubs=[];
+const DB={
+  doc:p=>({set:d=>setDoc(fdoc(fdb,p),d),delete:()=>deleteDoc(fdoc(fdb,p)),
+    onSnapshot:(n,e)=>{const u=fsnap(fdoc(fdb,p),x=>n({exists:x.exists(),data:()=>x.data(),metadata:x.metadata}),e);unsubs.push(u);return u}}),
+  collection:p=>({onSnapshot:(n,e)=>{const u=fsnap(fcol(fdb,p),x=>n({docs:x.docs.map(d=>({id:d.id,data:()=>d.data()})),metadata:x.metadata}),e);unsubs.push(u);return u}})
+};
+const toEmail=n=>n.trim().toLowerCase()+'@'+USER_DOMAIN;
+const uname=u=>(u?.email||'').split('@')[0];
+let loginNote='';
+$('loginForm').addEventListener('submit',async e=>{
+  e.preventDefault();$('loginMsg').textContent='Signing in…';
+  try{await signInWithEmailAndPassword(auth,toEmail($('lu').value),$('lp').value);$('lp').value=''}
+  catch(err){const c=err?.code||'';$('loginMsg').textContent=['auth/invalid-credential','auth/wrong-password','auth/user-not-found','auth/invalid-email','auth/invalid-login-credentials'].includes(c)?'Wrong username or password.':c==='auth/too-many-requests'?'Too many attempts. Wait a few minutes and try again.':c==='auth/network-request-failed'?'No internet connection.':'Could not sign in ('+c+').'}
+});
+$('outBtn').addEventListener('click',()=>{if(dirty&&!$('outBtn').dataset.sure){$('outBtn').dataset.sure=1;$('outBtn').textContent='Unsaved changes: tap again to sign out';return}signOut(auth)});
+$('pwBtn').addEventListener('click',()=>{$('pwBox').hidden=false;$('pwMsg').textContent='';$('pc').focus()});
+$('pwCancel').addEventListener('click',()=>{$('pwBox').hidden=true;$('pwForm').reset()});
+$('pwForm').addEventListener('submit',async e=>{
+  e.preventDefault();if($('pn').value!==$('pn2').value){$('pwMsg').textContent='The two new passwords do not match.';return}
+  $('pwMsg').textContent='Saving…';
+  try{const u=auth.currentUser;await reauthenticateWithCredential(u,EmailAuthProvider.credential(u.email,$('pc').value));await updatePassword(u,$('pn').value);$('pwForm').reset();$('pwMsg').textContent='Password changed.';setTimeout(()=>{$('pwBox').hidden=true},1200)}
+  catch(err){const c=err?.code||'';$('pwMsg').textContent=['auth/invalid-credential','auth/wrong-password','auth/invalid-login-credentials'].includes(c)?'Current password is wrong.':c==='auth/weak-password'?'New password must be at least 6 characters.':'Could not change password ('+c+').'}
+});
+
+/* users (owner only) */
+const sec=initializeApp(firebaseConfig,'secondary'),secAuth=getAuth(sec);
+function renderUsers(list){
+  list.sort((a,b)=>(a.role==='removed')-(b.role==='removed')||String(a.username).localeCompare(String(b.username)));
+  $('userList').innerHTML=`<table><thead><tr><th>Username</th><th>Role</th><th class="n">Access</th></tr></thead><tbody>${list.map(r=>`<tr><td>${esc(r.username||'(no name)')}</td><td>${r.role==='owner'?'Owner':r.role==='manager'?'Manager':'<span class="bad">Access removed</span>'}</td><td class="n">${r.id===uid?'This is you':r.role==='removed'?`<button class="ghost" data-restore="${esc(r.id)}">Give access as manager</button>`:`<button class="ghost" data-rm="${esc(r.id)}">Remove access</button>`}</td></tr>`).join('')}</tbody></table>`;
+}
+$('userList').addEventListener('click',async e=>{
+  const rm=e.target.closest('[data-rm]'),rs=e.target.closest('[data-restore]');
+  try{
+    if(rm){if(!rm.dataset.sure){rm.dataset.sure=1;rm.textContent='Tap again to confirm';return}await updateDoc(fdoc(fdb,'roles/'+rm.dataset.rm),{role:'removed'});$('uStatus').textContent='Access removed. That user can no longer sign in to the register.'}
+    if(rs){await updateDoc(fdoc(fdb,'roles/'+rs.dataset.restore),{role:'manager'});$('uStatus').textContent='Access given back as manager.'}
+  }catch(err){$('uStatus').textContent='Could not change access ('+(err?.code||'error')+').'}
+});
+$('addUser').addEventListener('submit',async e=>{
+  e.preventDefault();const n=$('nu').value.trim().toLowerCase(),pw=$('np').value,role=$('nr').value;
+  if(!/^[a-z0-9._-]{3,30}$/.test(n)){$('uStatus').textContent='Username must be 3 to 30 characters: small letters, numbers, dots, dashes or underscores, no spaces.';return}
+  $('uStatus').textContent='Creating…';
+  try{const c=await createUserWithEmailAndPassword(secAuth,toEmail(n),pw);
+    await setDoc(fdoc(fdb,'roles/'+c.user.uid),{role,username:n,createdAt:new Date().toISOString()});
+    await signOut(secAuth);$('addUser').reset();$('uStatus').textContent=`Created "${n}". Give them this username and password; they can change the password after signing in.`}
+  catch(err){const c=err?.code||'';$('uStatus').textContent=c==='auth/email-already-in-use'?'That username is already taken. Choose another.':c==='auth/weak-password'?'Password must be at least 6 characters.':'Could not create the user ('+c+').'}
+});
+
+onAuthStateChanged(auth,async u=>{
+  unsubs.splice(0).forEach(f=>f());
+  if(!u){db=null;days={};$('login').hidden=false;$('loginMsg').textContent=loginNote;loginNote='';$('outBtn').textContent='Sign out';delete $('outBtn').dataset.sure;setTimeout(()=>$('lu').focus(),50);return}
+  let role=null;
+  try{const r=await getDoc(fdoc(fdb,'roles/'+u.uid));role=r.exists()?r.data().role:null}catch{}
+  if(role!=='owner'&&role!=='manager'){loginNote='This account does not have access. Ask the owner.';await signOut(auth);return}
+  $('login').hidden=true;uid=u.uid;owner=role==='owner';
+  $('navO').hidden=!owner;$('photoBtn').hidden=!owner;$('usersCard').hidden=!owner;
+  $('who').textContent='Signed in: '+uname(u)+(owner?' (owner)':' (manager)');
+  route();db=DB;
+  const timer=setTimeout(()=>{$('oStatus').textContent='Still loading saved entries…';$('mStatus').textContent='Still loading saved entries…'},10000);
+  db.doc('settings/prices').onSnapshot(s=>{const v=s.data();if(!v||sDirty)return;
+    S={station:v.station||DEF.station,fuel:Object.assign({ms:'',hsd:'',power:''},v.fuel||{}),lubes:Array.isArray(v.lubes)?v.lubes.map(x=>({name:String(x.name||''),price:x.price??''})):[],tanks:Array.isArray(v.tanks)&&v.tanks.length?v.tanks.map(t=>({id:String(t.id),name:String(t.name||''),p:PK.includes(t.p)?t.p:'hsd',noz:Math.max(0,Math.min(12,Math.round(num(t.noz))))})):clone(DEF.tanks)};
+    renderSettings();if(!dirty)loadDate(cur.date,true);renderOwner()},()=>{});
+  db.doc('settings/photo').onSnapshot(s=>showPhoto(s.data()?.src||''),()=>{});
+  db.collection('days').onSnapshot(s=>{
+    clearTimeout(timer);$('oStatus').textContent='';if($('mStatus').textContent.startsWith('Still'))$('mStatus').textContent='';
+    days={};s.docs.forEach(d=>{const v=d.data();if(v)days[d.id]={...v,date:v.date||d.id}});
+    if(!dirty&&!$('pManager').contains(document.activeElement))loadDate(cur.date,true);
+    if(!$('pOwner').hidden)renderOwner();
+  },err=>{clearTimeout(timer);$('oStatus').textContent=$('mStatus').textContent='Could not load entries ('+err.code+').'});
+  if(owner)db.collection('roles').onSnapshot(s=>renderUsers(s.docs.map(d=>({id:d.id,...d.data()}))),()=>{});
+});
+}
+</script>
+</body>
+</html>

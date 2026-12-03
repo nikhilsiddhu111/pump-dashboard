@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Setup guide: G J N Translines daily register</title>
+<style>
+body{font:17px/1.6 "Segoe UI",system-ui,sans-serif;color:#10232a;background:#f3f5f4;margin:0}
+main{max-width:820px;margin:0 auto;padding:32px 20px 80px}
+h1{font-size:34px;line-height:1.1;margin:0 0 6px;color:#0e4654}
+h2{font-size:23px;margin:36px 0 8px;color:#0e4654;border-top:3px solid #ff6a1a;padding-top:14px}
+.step{background:#fff;border:1px solid #dbe3e3;border-radius:10px;padding:6px 22px 14px;margin-top:14px}
+code,pre{font-family:Consolas,monospace;background:#e8eff0;border-radius:4px}
+code{padding:1px 5px}pre{padding:12px 14px;overflow-x:auto;font-size:15px}
+.warn{background:#fff4ec;border-left:5px solid #ff6a1a;padding:10px 16px;border-radius:4px}
+table{border-collapse:collapse;width:100%;background:#fff}td,th{border:1px solid #dbe3e3;padding:8px 10px;text-align:left;vertical-align:top}th{background:#e8eff0}
+li{margin:6px 0}
+</style></head><body><main>
+<h1>Putting the daily register online with usernames and passwords</h1>
+<p>This takes about 30 to 45 minutes, once. You need a Google account (Gmail) and your Windows laptop. Firebase's free plan (called "Spark") is enough for one petrol pump and does not ask for a payment card.</p>
+<p>The folder you downloaded contains:</p>
+<ul>
+<li><code>index.html</code>: the website itself</li>
+<li><code>firestore.rules</code>: the security rules that decide who can read and change data</li>
+<li><code>firebase.json</code>: settings that tell Firebase where the website file is</li>
+</ul>
+<p><b>First, unzip the folder</b>: right-click the downloaded zip file, choose <b>Extract All</b>, and extract it to your <b>Downloads</b> folder. You should now have <code>Downloads\gjn-pump-site</code>.</p>
+
+<h2>Part 1: Create the Firebase project</h2>
+<div class="step"><ol>
+<li>Go to <b>console.firebase.google.com</b> and sign in with your Google account.</li>
+<li>Click <b>Create a project</b> (or <b>Add project</b>). Name it, for example, <code>gjn-pump</code>. Firebase adds a few letters or numbers if the name is taken. Write down the <b>project ID</b> it shows, for example <code>gjn-pump-4f2a1</code>.</li>
+<li>When asked about Google Analytics, turn it <b>off</b> (not needed). Click <b>Create project</b>.</li>
+</ol></div>
+
+<h2>Part 2: Connect the website to the project</h2>
+<div class="step"><ol>
+<li>On the project home page, click the <b>Web</b> icon (it looks like <code>&lt;/&gt;</code>) to add a web app. Give it any nickname, such as <code>register</code>. You can leave "Firebase Hosting" unticked. Click <b>Register app</b>.</li>
+<li>Firebase shows a block of code containing <code>const firebaseConfig = { apiKey: ..., authDomain: ..., projectId: ..., ... }</code>. Keep this page open.</li>
+<li>Open <code>Downloads\gjn-pump-site\index.html</code> with <b>Notepad</b> (right-click → Open with → Notepad). Press <b>Ctrl + F</b> and search for <code>PASTE_YOUR_API_KEY</code>.</li>
+<li>Replace the whole block from <code>const firebaseConfig = {</code> to its closing <code>};</code> with the one Firebase showed you. Save the file (<b>Ctrl + S</b>).</li>
+</ol>
+<p class="warn">These settings are not secret passwords. They only tell the website which Firebase project to talk to. The security rules in Part 6 protect your data.</p></div>
+
+<h2>Part 3: Turn on username and password sign-in</h2>
+<div class="step"><ol>
+<li>In the left menu, open <b>Build → Authentication</b> and click <b>Get started</b>.</li>
+<li>Under <b>Sign-in method</b>, click <b>Email/Password</b>, switch on the first option (<b>Email/Password</b>), and click <b>Save</b>.</li>
+</ol>
+<p>The website asks for a <b>username</b>, not an email address. Behind the scenes it adds <code>@gjnpump.example.com</code> to the username. So the username <code>vamsi</code> is stored in Firebase as <code>vamsi@gjnpump.example.com</code>. No emails are ever sent.</p></div>
+
+<h2>Part 4: Create the database</h2>
+<div class="step"><ol>
+<li>Open <b>Build → Firestore Database</b> and click <b>Create database</b>.</li>
+<li>Choose the location <b>asia-south1 (Mumbai)</b>. This cannot be changed later.</li>
+<li>Choose <b>Start in production mode</b> and click <b>Create</b>.</li>
+</ol></div>
+
+<h2>Part 5: Create your owner account</h2>
+<div class="step"><ol>
+<li>Go back to <b>Authentication → Users</b> and click <b>Add user</b>.</li>
+<li>Email: your chosen username followed by <code>@gjnpump.example.com</code>, for example <code>vamsi@gjnpump.example.com</code>. Password: at least 6 characters. Click <b>Add user</b>.</li>
+<li>In the users list, find the <b>User UID</b> column for this new user (a long code such as <code>k3J9xQ...</code>). Click it to copy it.</li>
+<li>Open <b>Firestore Database → Data</b> and click <b>Start collection</b>.
+  <ul>
+  <li>Collection ID: <code>roles</code> → Next</li>
+  <li>Document ID: paste the User UID you copied</li>
+  <li>Add field: name <code>role</code>, type <b>string</b>, value <code>owner</code></li>
+  <li>Add field: name <code>username</code>, type <b>string</b>, value <code>vamsi</code> (your username)</li>
+  </ul>
+  Click <b>Save</b>.</li>
+</ol>
+<p>This is the only account you make inside Firebase. You add managers from the website itself (Part 8).</p></div>
+
+<h2>Part 6: Install the Firebase tool and put the website online</h2>
+<div class="step"><ol>
+<li>Download and install <b>Node.js</b> (the "LTS" version) from <b>nodejs.org</b>. Accept the default options.</li>
+<li>Open the <b>Start</b> menu, type <code>cmd</code> and open <b>Command Prompt</b>. Type these lines one at a time, pressing Enter after each:
+<pre>npm install -g firebase-tools
+firebase login</pre>
+A browser window opens: sign in with the same Google account and allow access.</li>
+<li>Go into the folder and publish, putting <b>your own project ID</b> from Part 1 in place of <code>gjn-pump-4f2a1</code>:
+<pre>cd %USERPROFILE%\Downloads\gjn-pump-site
+firebase deploy --project gjn-pump-4f2a1</pre></li>
+<li>When it finishes, it prints a <b>Hosting URL</b> such as <code>https://gjn-pump-4f2a1.web.app</code>. That is your website address. It works on any phone or computer.</li>
+</ol>
+<p>The same command also uploads the security rules, so only signed-in owners and managers can see or change data.</p></div>
+
+<h2>Part 7: Sign in</h2>
+<div class="step"><p>Open your website address, type your username (for example <code>vamsi</code>, without the <code>@...</code> part) and password. You will see both the Manager entry page and the Owner dashboard. Tip: on your phone, use the browser's <b>Add to Home screen</b> option to get an icon for it.</p>
+<p>Check the <b>Price list and setup</b> section at the bottom of the Manager entry page. It is filled with the prices from your 28 November sheet. Correct anything that has changed and press <b>Save price list and setup</b>.</p></div>
+
+<h2>Part 8: Add your manager</h2>
+<div class="step"><ol>
+<li>On the <b>Owner dashboard</b>, scroll to <b>Users</b>.</li>
+<li>Enter a username (small letters and numbers, no spaces, for example <code>ramesh</code>), a starting password, and choose <b>Manager</b>. Click <b>Create user</b>.</li>
+<li>Give the manager the website address, username and password. They can change their password with <b>Change password</b> at the top after signing in.</li>
+</ol>
+<table>
+<tr><th>What</th><th>Owner</th><th>Manager</th></tr>
+<tr><td>Enter and save days</td><td>Yes</td><td>Yes</td></tr>
+<tr><td>Change the price list and tank setup</td><td>Yes</td><td>Yes</td></tr>
+<tr><td>See the Owner dashboard</td><td>Yes</td><td>No (tab is hidden)</td></tr>
+<tr><td>Add users or remove access</td><td>Yes</td><td>No</td></tr>
+<tr><td>Change the header photo</td><td>Yes</td><td>No</td></tr>
+</table>
+<p class="warn">A manager can read the daily entries, because they need the previous day's closing figures. The database blocks them from managing users, changing the photo or deleting days. Hiding the Owner tab keeps the dashboard out of their way, but it is not a separate lock on the figures.</p></div>
+
+<h2>Everyday questions</h2>
+<div class="step">
+<p><b>A manager leaves.</b> Owner dashboard → Users → <b>Remove access</b> (tap twice). They can no longer sign in to the register. You can give access back later with one tap.</p>
+<p><b>Someone forgets their password.</b> The website cannot reset a password without email. Either remove their access and create a new username for them, or, if it's the owner, open <b>Authentication → Users</b> in the Firebase console, use the three-dot menu on that user and choose <b>Delete account</b>. Then repeat Part 5 with a new password.</p>
+<p><b>Changing the website later.</b> Replace <code>index.html</code> with the new version, paste your <code>firebaseConfig</code> block back in, open Command Prompt and run the two lines from Part 6, step 3 again. Your saved data is not touched.</p>
+<p><b>Backups.</b> Your entries live in the Firestore database, in your own Google account. Nothing is stored on the laptop. To look at the raw data, open Firestore Database → Data.</p>
+</div>
+
+<h2>Legend</h2>
+<table>
+<tr><th>Term</th><th>Meaning</th></tr>
+<tr><td>Firebase</td><td>Google's service that hosts the website, checks usernames and passwords, and stores the data</td></tr>
+<tr><td>Firebase console</td><td>Firebase's control panel website, at console.firebase.google.com</td></tr>
+<tr><td>Project ID</td><td>The unique name Firebase gives your project. It forms part of your website address</td></tr>
+<tr><td>Firestore</td><td>The database inside Firebase where every day's entries are saved</td></tr>
+<tr><td>Authentication</td><td>The part of Firebase that stores user accounts and checks passwords</td></tr>
+<tr><td>User UID (user identifier)</td><td>A long code Firebase gives each account. The <code>roles</code> list uses it to know who is owner or manager</td></tr>
+<tr><td>Security rules</td><td>Instructions stored in Firebase that block anyone without the right role from reading or changing data</td></tr>
+<tr><td>Node.js</td><td>A free program needed to run the Firebase command-line tool on your laptop</td></tr>
+<tr><td>Command Prompt</td><td>The Windows window where you type commands</td></tr>
+<tr><td>Deploy</td><td>To upload the website and rules so they go live</td></tr>
+<tr><td>Hosting URL</td><td>The web address where your website lives</td></tr>
+</table>
+</main></body></html>

@@ -1,0 +1,35 @@
+rules_version = '2';
+// Who can read and change what in the register's database.
+// owner   : everything, including the users list
+// manager : enter days and change the price list; cannot delete days, change the header photo or manage users
+// anyone else (or a removed user) : nothing
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function myRole() {
+      return get(/databases/$(database)/documents/roles/$(request.auth.uid)).data.role;
+    }
+    function hasRole() {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/roles/$(request.auth.uid));
+    }
+    function isOwner() { return hasRole() && myRole() == 'owner'; }
+    function isStaff() { return hasRole() && (myRole() == 'owner' || myRole() == 'manager'); }
+
+    match /days/{day} {
+      allow read, create, update: if isStaff();
+      allow delete: if isOwner();
+    }
+    match /settings/prices {
+      allow read, write: if isStaff();
+    }
+    match /settings/photo {
+      allow read: if isStaff();
+      allow write: if isOwner();
+    }
+    match /roles/{userId} {
+      allow read: if request.auth != null && (request.auth.uid == userId || isOwner());
+      allow write: if isOwner() && request.resource.data.role in ['owner', 'manager', 'removed'];
+      allow delete: if false;
+    }
+  }
+}
